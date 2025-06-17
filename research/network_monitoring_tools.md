@@ -1,12 +1,8 @@
 # Network Monitoring Basics
-# Research by Jay
-# Purpose: Identify and explain tools to monitor network traffic and activity
+Research by Jay
+Purpose: Identify and explain tools to monitor network traffic and activity
 
----
-
-## Key Tool: `netstat` (Network Statistics)
-
-`netstat` is a traditional command for viewing network connections, routing tables, and interface stats. It helps identify open ports and what's using them.
+## `netstat` (Network Statistics)
 
 * **Command:** `sudo netstat -tulnp`
 * **Key Output to Watch For:**
@@ -17,9 +13,7 @@
 
 ---
 
-## Key Tool: `ss` (Socket Statistics)
-
-`ss` is the modern, faster alternative to `netstat` for displaying detailed socket statistics. It's crucial for quick, efficient network assessment.
+## `ss` (Socket Statistics)
 
 * **Command:** `sudo ss -tulnp`
 * **Key Output to Watch For:**
@@ -35,9 +29,7 @@
 
 ---
 
-## Key Tool: `ping` (Packet Internet Groper)
-
-`ping` tests basic network connectivity to a host and measures network latency.
+## `ping` (Packet Internet Groper)
 
 * **Command:** `ping -c 4 google.com`
 * **Key Output to Watch For:**
@@ -48,9 +40,7 @@
 
 ---
 
-## Key Tool: `ip a` (IP Address / Interface Information)
-
-`ip a` displays detailed information about all network interfaces on your system. It's essential for verifying network adapter status and IP configurations.
+## `ip a` (IP Address / Interface Information)
 
 * **Command:** `ip a`
 * **Key Output to Watch For:**
@@ -60,9 +50,7 @@
     * `link/ether [MAC Address]`: Hardware address for identification.
 * **Vital For:** Verifying active network interfaces, diagnosing basic connectivity problems (e.g., interface `DOWN`), and confirming correct IP addresses.
 
-## Key Tool: `iftop` (Interface TOP)
-
-`iftop` provides a real-time, visual overview of network bandwidth usage per connection on a specific interface. It's like `top` for your network traffic.
+## `iftop` (Interface TOP)
 
 * **Command:** `sudo iftop -i eth0` (Replace `eth0` with your actual network interface, e.g., `enp0s3`, `wlan0`).
 * **Key Output to Watch For:**
@@ -72,9 +60,7 @@
 
 ---
 
-## Key Tool: `nethogs` (Net Hogs)
-
-`nethogs` shows real-time network bandwidth usage **per process**, similar to how `top` shows CPU/memory per process.
+## `nethogs` (Net Hogs)
 
 * **Command:** `sudo nethogs`
 * **Key Output to Watch For:**
@@ -85,9 +71,7 @@
 
 ---
 
-## Key Tool: `tcpdump` (Packet Sniffer)
-
-`tcpdump` is a powerful command-line packet analyzer. It captures and displays network traffic that passes through an interface.
+## `tcpdump` (Packet Sniffer)
 
 * **Basic Command:** `sudo tcpdump -i eth0` (Captures all traffic on `eth0`).
 
@@ -120,9 +104,7 @@
 
 ---
 
-## Key Tool: `traceroute` (Trace Route)
-
-`traceroute` tracks the path that data packets take to reach a destination host, showing each "hop" (router) along the way and the time taken for each hop.
+## `traceroute` (Trace Route)
 
 * **Command:** `traceroute 8.8.8.8` (Traces route to Google's DNS server).
 * **Key Output to Watch For:**
@@ -133,9 +115,7 @@
 
 ---
 
-## Key Tool: `mtr` (My Traceroute)
-
-`mtr` combines the functionality of `ping` and `traceroute` into a single, continuously updating real-time tool, providing statistics on packet loss and latency for each hop.
+## `mtr` (My Traceroute)
 
 * **Command:** `mtr 1.1.1.1` (Continuously pings and traces route to Cloudflare DNS).
 * **Key Output to Watch For:**
@@ -146,9 +126,7 @@
 
 ---
 
-## Key Tool: `watch` (Execute a Program Periodically)
-
-`watch` is a utility that runs a specified command repeatedly and displays its output in full screen. It's not a monitoring tool itself but is incredibly useful for **real-time monitoring** with other commands.
+## `watch` (Execute a Program Periodically)
 
 * **Command:** `watch -n 2 netstat -plant`
     * `watch`: The command itself.
@@ -157,5 +135,4 @@
 * **Key Output to Watch For:**
     * **Dynamic changes:** See connections appear/disappear, states change (e.g., from `SYN_SENT` to `ESTABLISHED`).
     * **Connection spikes:** Rapid increase in connections, possibly indicating a brute-force attack or a sudden traffic surge.
-    * **Stuck states:** Connections remaining in unusual states for too long (e.g., `SYN_RECV`, `CLOSE_WAIT`).
-* **Vital For:** Continuous, real-time observation of network activity, quickly catching transient events, and dynamic troubleshooting of network connections. Can be used with almost any command (e.g., `watch -n 1 'df -h'`).
+    * **Stuck states:** Connections remaining in
