@@ -1,5 +1,6 @@
 # Network Monitoring Basics
 Research by Jay
+
 Purpose: Identify and explain tools to monitor network traffic and activity
 
 ## `netstat` (Network Statistics)
