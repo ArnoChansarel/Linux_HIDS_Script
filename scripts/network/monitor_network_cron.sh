@@ -34,7 +34,7 @@
 
 # --- Configuration ---
 # Define the output report file name
-report="network_report.md" # Keeping 'report' as requested
+report="$(dirname "$0")/network_report.md" # Keeping 'report' as requested
 
 # Define the log file for cron job output
 CRON_LOG_FILE="/var/log/network_monitor_cron.log"
