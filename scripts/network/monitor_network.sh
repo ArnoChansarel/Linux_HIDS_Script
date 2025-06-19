@@ -1,4 +1,38 @@
 #!/bin/bash
+#
+# # 🛡️ Network HIDS Component (`monitor_network.sh`)
+#
+# This script is a core component of the **Bash-based Host Intrusion Detection System (HIDS) toolkit**.
+# Its primary role is to **monitor, detect, and report suspicious network activity directly on a Linux system
+# (the host it's run on).**
+#
+# ### Key Functions:
+# - **Local Network State:** Identifies all listening ports and active network connections.
+# - **Threat Detection:** Flags unusual high-numbered open ports (potential backdoors) and detects network scanning
+#   attempts (via SYN packet analysis).
+# - **Reporting:** Compiles all findings into a human-readable, timestamped Markdown report
+#   (`report/network_report.md`) for quick review and investigation.
+#
+# This script leverages native Linux tools like `ss`, `netstat`, and `tcpdump` to provide host-centric network visibility.
+#
+# ---
+#
+# ### Dependencies
+#
+# To ensure full functionality, this script relies on several standard Linux utilities.
+# While most are commonly pre-installed, you might need to install the following:
+#
+# * `tcpdump`
+# * `netstat` (part of `net-tools`)
+# * `ss` (part of `iproute2`)
+# * `timeout` (part of `coreutils`)
+#
+# On Debian/Ubuntu-based systems (like Kali), you can install them using:
+# ```bash
+# sudo apt update && sudo apt install net-tools iproute2 tcpdump coreutils
+# ```
+
+
 
 # Filename for output report
 report="network_report.md"
