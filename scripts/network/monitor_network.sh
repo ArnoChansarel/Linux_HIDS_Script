@@ -32,8 +32,6 @@
 # sudo apt update && sudo apt install net-tools iproute2 tcpdump coreutils
 # ```
 
-
-
 # Filename for output report
 report="network_report.md"
 
