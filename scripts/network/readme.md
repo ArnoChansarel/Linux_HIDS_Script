@@ -1,4 +1,4 @@
-# 🛡️ Network HIDS Monitor (`monitor_network.sh`)
+# 🛡️ Network Monitor (`monitor_network.sh`)
 
 This Bash script serves as a **Host Intrusion Detection System (HIDS) component** specifically designed to **monitor, detect, and report suspicious network activity directly on a Linux system**. It runs on the host to analyze its network state from an internal perspective.
 
@@ -53,8 +53,7 @@ sudo apt install net-tools iproute2 tcpdump coreutils
     * The script will execute and display a completion message in your terminal when done.
 
 3.  **Access the Generated Report:**
-    * The comprehensive report will be saved in a new subdirectory named `report/` within the directory where you ran the script.
-    * The report file is named `network_report.md`.
+    * The comprehensive report will be saved as network_report.md in the same directory where you ran the script.
     * You can view it using any Markdown-aware text editor (like VS Code), a web browser (if it supports local Markdown rendering), or directly in your terminal using a pager:
         ```bash
         less report/network_report.md
