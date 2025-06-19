@@ -137,3 +137,42 @@ Purpose: Identify and explain tools to monitor network traffic and activity
     * **Dynamic changes:** See connections appear/disappear, states change (e.g., from `SYN_SENT` to `ESTABLISHED`).
     * **Connection spikes:** Rapid increase in connections, possibly indicating a brute-force attack or a sudden traffic surge.
     * **Stuck states:** Connections remaining in
+---
+
+## Real-time Anomaly Detection
+
+Real-time anomaly detection in network monitoring means continuously watching live network traffic and system states to immediately spot anything unusual or unexpected. These 'anomalies' can be early signs of security threats, misconfigurations, or performance issues.
+
+* **How it Works:** We achieve this by looking for deviations from a defined 'normal' behavior, often using baseline comparisons and live traffic analysis.
+
+### Detecting Repeated SYN Packets (Potential DoS/DDoS)
+
+* **Key Output to Watch For:**
+    * **High Volume of SYN Packets:** Using `tcpdump`, a rapid and sustained increase in `SYN` (synchronize) packets, especially without corresponding acknowledgments, suggests a SYN flood attack.
+    * **Connection Spikes/Stuck States:** Observing `netstat` or `ss` output with `watch` for a sudden surge in connections or many connections stuck in `SYN_RECV` states (indicating an incomplete handshake) can also signal a brute-force or Denial-of-Service attempt.
+* **Vital For:** Immediately identifying network-based attacks designed to overwhelm or disrupt services.
+
+### Detecting Unknown Services (Potential Backdoors/Malware)
+
+* **Methodology:**
+    * **Baseline Comparison:** We maintain a `known_ports.txt` file listing all legitimate and expected listening ports on the system.
+    * **Live Port Scan:** A custom Bash script (`detect_unknown_ports.sh`) periodically queries the system's live listening ports using `netstat` or `ss`.
+    * **Anomaly Flagging:** The script then compares the live list against the `known_ports.txt` baseline. Any port found listening that is *not* in the baseline is flagged as an unknown or suspicious service.
+* **Key Output to Watch For:**
+    * **"ALERT: Suspicious or unknown listening ports found!"** message from the `detect_unknown_ports.sh` script, followed by the listed unfamiliar port numbers.
+    * The appearance of unexpected `LISTEN` states for unfamiliar PIDs/Program names in `netstat` or `ss` output.
+* **Vital For:** Uncovering unauthorized applications, backdoors, or malware attempting to establish covert communication channels (Command and Control).
+
+### Detecting High Traffic and Unknown IP Connections
+
+High or unusual network traffic, or connections to unfamiliar IPs, can indicate data exfiltration, C2 communication, or other malicious activity.
+
+* **High Traffic:** Use `iftop` to spot bandwidth spikes (e.g., `sudo iftop -i eth0`) or `nethogs` (`sudo nethogs`) to see which processes are using unusual amounts of data. A sudden, sustained increase from an unexpected process is suspicious.
+* **Unknown IPs:** Examine `netstat -antp` or `ss -antp` output for `ESTABLISHED` connections to unfamiliar "Foreign Addresses." These might be to command-and-control servers or other malicious infrastructure. You can then use tools like `whois` or online IP reputation checkers to investigate these IPs.
+
+### Recognizing Potential Malware or Lateral Movement
+
+Interpreting combined anomalies is key:
+
+* **Malware:** An **unknown listening port** found by your script, combined with **high outgoing traffic** from an unfamiliar process (seen via `nethogs`), is a strong indicator of malware (e.g., a backdoor exfiltrating data). Connections to known malicious IPs also point to malware.
+* **Lateral Movement:** Look for **unusual internal connections** (e.g., SSH, RDP, or SMB) between machines that don't normally communicate, as seen in `netstat`/`ss`. A spike in traffic between internal hosts on `iftop` might also suggest data transfer or attack tools being moved between compromised systems.
