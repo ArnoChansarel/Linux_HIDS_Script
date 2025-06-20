@@ -56,7 +56,9 @@ get_memory_usage() {
     THRESHOLD=85
     if (( $(echo "$swap_usage > $THRESHOLD" | bc -l))); then
         echo "Warning : Important use of swap memory ($swap_usage)" >> $REPORT
+        echo "" >> $REPORT
         echo "Here are the 10 most swap memory consuming processes :" >> $REPORT
+        echo '```bash' >> "$REPORT"
             for file in /proc/*/smaps; do
                 awk '/SwapPss:/ {swap += $2} END {print swap, FILENAME}' "$file" 2>/dev/null
             done | sort -rn | head -10 | while read swap pid; do
@@ -65,6 +67,7 @@ get_memory_usage() {
                     echo "  ${swap}KB - PID $(basename "$(dirname "$pid")") ($process_name)" >> $REPORT
                 fi
             done
+        echo '```' >> "$REPORT"
     elif (( $(echo "$swap_usage <= 0.00" | bc -l))); then
         echo "Warning. No use of swap memory detected." >> $REPORT
         echo "A system without swap can crash when RAM is overused." >> $REPORT
