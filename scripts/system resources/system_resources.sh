@@ -19,11 +19,11 @@ get_cpu_usage() {
                 awk '{print 100 - $1}')
 
     if (( $(echo "$CPU_USAGE > 90.0" | bc -l))); then
-        COLOR='\033[0;31m'
+        COLOR="red" #'\033[0;31m'
     elif (( $(echo "$CPU_USAGE > 75.0" | bc -l))); then
-        COLOR='\033[1;33m'
+        COLOR="orange" #'\033[1;33m'
     else
-        COLOR='\033[0;32m'
+        COLOR="green" #'\033[0;32m'
     fi
 
     # for term
@@ -31,7 +31,8 @@ get_cpu_usage() {
     echo -e "Cores: $(nproc), Load Average : $(uptime | cut -d' ' -f12-15)"
 
     # for report
-    echo -e "CPU Usage: ${COLOR}$CPU_USAGE%${WHITE}" >> $REPORT
+    # echo -e "CPU Usage: ${COLOR}$CPU_USAGE%${WHITE}" >> $REPORT
+    echo "<span style=\"color:$COLOR\">CPU Usage: $CPU_USAGE%</span>" >> $REPORT
     echo -e "Cores: $(nproc), Load Average : $(uptime | cut -d' ' -f12-15)" >> $REPORT
     echo '```' >> "$REPORT"
 
