@@ -2,8 +2,8 @@ _Generated on: Fri 20 Jun 08:50:35 BST 2025_
 
 System Uptime: 0 days, 0 hours, 36 minutes
 ## CPU Monitoring
-```bash
 <span style="color:orange">CPU Usage: 81.8%</span>
+```bash
 Cores: 2, Load Average : 0.50, 0.28, 0.22
 ```
 ## Memory Monitoring
