@@ -48,6 +48,8 @@ get_cpu_usage() {
         echo "⚠️ Warning : Important CPU load ($CPU_USAGE)" >> $REPORT # Advice ?
     fi
 
+    UPTIME15=4
+
     if (( $(echo "$UPTIME1 > $NB_PROC" | bc -l) )) || \
         (( $(echo "$UPTIME5 > $NB_PROC" | bc -l) )) || \
         (( $(echo "$UPTIME15 > $NB_PROC" | bc -l) )); then
@@ -55,6 +57,7 @@ get_cpu_usage() {
         echo "⚠️ Warning: Load average exceeds number of CPU cores" >> "$REPORT"
         echo "This may indicate a CPU bottleneck or overloaded system." >> "$REPORT"
         echo "Check below the 10 heaviest processes or use 'top'/'htop' for more details." >> "$REPORT"
+        echo "" >> $REPORT
     fi
 }
 
@@ -65,9 +68,7 @@ get_consuming_processes() {
     MEM_PROCESS=$(ps -eo user,pid,%cpu,%mem,comm --sort=-%mem | awk '$1 != "root" && $1 != "nobody"' | head -7)
 
     echo '```bash' >> "$REPORT"
-    echo -e "\nTOP CPU PROCESS\t\t\t\t\t\t    TOP MEMORY PROCESS"
     echo -e "\nTOP CPU PROCESS\t\t\t\t\t\t    TOP MEMORY PROCESS" >> $REPORT
-    paste <(echo "$CPU_PROCESS") <(echo "$MEM_PROCESS") | expand -t 25
     paste <(echo "$CPU_PROCESS") <(echo "$MEM_PROCESS") | expand -t 25 >> $REPORT
     echo '```' >> "$REPORT"
 
@@ -147,12 +148,4 @@ get_memory_usage
 get_disk_usage
 
 
-# SWAP CHEKING-----------------------------------------------------------------------
 
-
-# if something seems weird, color code
-
-# 1 general infos
-# 2 top process consuming 
-# 3 specific infos
-# 4 color on md file
