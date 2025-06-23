@@ -14,7 +14,7 @@ get_system_uptime() {
     uptime_hours=$(( (uptime_seconds % 86400) / 3600 ))
     uptime_minutes=$(( (uptime_seconds % 3600) / 60 ))
 
-    echo -e "\nSystem Uptime: $uptime_days days, $uptime_hours hours, $uptime_minutes minutes" >> $REPORT
+    echo -e "\nSystem Uptime: $uptime_days days, $uptime_hours hours, $uptime_minutes minutes" >> "$REPORT"
 }
 
 get_cpu_usage() {
@@ -39,13 +39,13 @@ get_cpu_usage() {
     UPTIME5=${rawUPTIME5%,}
     UPTIME15=$(uptime | cut -d' ' -f14)
 
-    echo -e "CPU Usage: ${MESSAGE}" >> $REPORT
-    echo -e "Cores: ${NB_PROC}, Load Average : ${UPTIME1}, ${UPTIME5}, ${UPTIME15}" >> $REPORT
+    echo -e "CPU Usage: ${MESSAGE}" >> "$REPORT"
+    echo -e "Cores: ${NB_PROC}, Load Average : ${UPTIME1}, ${UPTIME5}, ${UPTIME15}" >> "$REPORT"
     echo '```' >> "$REPORT"
 
     THRESHOLD=90
     if (( $(echo "$CPU_USAGE > $THRESHOLD" | bc -l))); then
-        echo "⚠️ Warning : Important CPU load ($CPU_USAGE)" >> $REPORT # Advice ?
+        echo "⚠️ Warning : Important CPU load ($CPU_USAGE)" >> "$REPORT"
     fi
 
     UPTIME15=4
@@ -57,7 +57,7 @@ get_cpu_usage() {
         echo "⚠️ Warning : Load average exceeds number of CPU cores. " >> "$REPORT"
         echo "This may indicate a CPU bottleneck or overloaded system.  " >> "$REPORT"
         echo "Find in the 'Monitoring Process' secetion the heaviest processes or use 'top'/'htop' for more details.  " >> "$REPORT"
-        echo "" >> $REPORT
+        echo "" >> "$REPORT"
     fi
 }
 
@@ -79,9 +79,9 @@ yara_process_check() {
                 result=$(yara -w "$YARA_RULES" "$proc_exe" 2>/dev/null)
                 
                 if [ -n "$result" ]; then
-                    echo "[$(date)] 🔴 ALERT 🔴 : Process $proc_name (PID: $pid) matched Yara rules:  " >> $REPORT
-                    echo -e "$result" | awk '{print "Rule: ", $1, "   \nPath: ", $2}' >> $REPORT
-                    echo "" >> $REPORT
+                    echo "[$(date)] 🔴 ALERT 🔴 : Process $proc_name (PID: $pid) matched Yara rules:  " >> "$REPORT"
+                    echo -e "$result" | awk '{print "Rule: ", $1, "   \nPath: ", $2}' >> "$REPORT"
+                    echo "" >> "$REPORT"
                 fi
             fi
         fi
@@ -92,16 +92,16 @@ yara_process_check() {
 get_consuming_processes() {
 
     echo "## Processes Monitoring" >> "$REPORT"
-    echo "Total running processes: $(ps aux | wc -l)  " >> $REPORT
-    echo "Host: $(hostname) | User : $(whoami)  " >> $REPORT
+    echo "Total running processes: $(ps aux | wc -l)  " >> "$REPORT"
+    echo "Host: $(hostname) | User : $(whoami)  " >> "$REPORT"
 
-    echo "Find below the heaviest processes" >> $REPORT
+    echo "Find below the heaviest processes" >> "$REPORT"
     CPU_PROCESS=$(ps -eo user,pid,%cpu,%mem,comm --sort=-%cpu | awk '$1 != "root" && $1 != "nobody"' | head -7)
     MEM_PROCESS=$(ps -eo user,pid,%cpu,%mem,comm --sort=-%mem | awk '$1 != "root" && $1 != "nobody"' | head -7)
 
     echo '```bash' >> "$REPORT"
-    echo -e "\nTOP CPU PROCESS\t\t\t\t\t\t    TOP MEMORY PROCESS" >> $REPORT
-    paste <(echo "$CPU_PROCESS") <(echo "$MEM_PROCESS") | expand -t 25 >> $REPORT
+    echo -e "\nTOP CPU PROCESS\t\t\t\t\t\t    TOP MEMORY PROCESS" >> "$REPORT"
+    paste <(echo "$CPU_PROCESS") <(echo "$MEM_PROCESS") | expand -t 25 >> "$REPORT"
     echo '```' >> "$REPORT"
 
     yara_process_check
@@ -115,7 +115,7 @@ get_memory_usage() {
     swap_usage=$(free -m | awk 'NR==3{printf "%.2f\n", $3*100/$2 }')
 
     echo '```bash' >> "$REPORT"
-    paste <(echo "$memory_usage") <(echo "Swap Usage : $swap_usage%") | expand -t 5 >> $REPORT
+    paste <(echo "$memory_usage") <(echo "Swap Usage : $swap_usage%") | expand -t 5 >> "$REPORT"
     echo '```' >> "$REPORT"
 
     swap_usage=90 # just to test the warning condition
@@ -123,21 +123,22 @@ get_memory_usage() {
 
 
     if (( $(echo "$swap_usage > $THRESHOLD" | bc -l))); then
-        echo "⚠️ Warning : Important use of swap memory ($swap_usage%).  " >> $REPORT
-        echo "Please check below the 10 most swap memory consuming processes :" >> $REPORT # add advice, like retrieving infos on a process ?
+        echo "⚠️ Warning : Important use of swap memory ($swap_usage%).  " >> "$REPORT"
+        echo "Please check below the 10 most swap memory consuming processes :" >> "$REPORT"
         echo '```bash' >> "$REPORT"
             for file in /proc/*/smaps; do
                 awk '/SwapPss:/ {swap += $2} END {print swap, FILENAME}' "$file" 2>/dev/null
             done | sort -rn | head -10 | while read swap pid; do
                 if [[ $swap -gt 0 ]]; then
                     process_name=$(ps -p "$(basename "$(dirname "$pid")")" -o comm= 2>/dev/null)
-                    echo "  ${swap}KB - PID $(basename "$(dirname "$pid")") ($process_name)" >> $REPORT
+                    echo "  ${swap}KB - PID $(basename "$(dirname "$pid")") ($process_name)" >> "$REPORT"
                 fi
             done
         echo '```' >> "$REPORT"
+        echo "Advice: High swap usage usually means your system is low on RAM. Consider closing memory-heavy applications or adding more RAM.  " >> "$REPORT"
     elif (( $(echo "$swap_usage <= 0.00" | bc -l))); then
-        echo "⚠️ Warning. No use of swap memory detected.  " >> $REPORT
-        echo "A system without swap can crash when RAM is overused.  " >> $REPORT # Add advice ?
+        echo "⚠️ Warning. No use of swap memory detected.  " >> "$REPORT"
+        echo "Advice: Consider enabling swap memory to help RAM when exhausted.  "
     fi
 }
 
@@ -161,12 +162,14 @@ get_disk_usage() {
     done < <(df -hT | grep -E '^/dev/') # epxlain the piping redirection
 
     if [ $DETAIL -gt 0 ]; then
-        echo "Here's the detailed use of your computer memory :  " >> $REPORT
+        echo "Here's the detailed use of your computer memory :  " >> "$REPORT"
         echo '```bash' >> "$REPORT"
-        df -hT >> $REPORT
-        echo '```' >> "$REPORT" # add advice
+        df -hT >> "$REPORT"
+        echo '```' >> "$REPORT"
+        echo "Advice: Consider cleaning up large unused files, old logs, or uninstalling unnecessary applications.  " >> "$REPORT"
+
     else
-        echo "🟢 Free disk(s) space is fine" >> $REPORT
+        echo "🟢 Free disk(s) space is fine" >> "$REPORT"
     fi
 }
 
