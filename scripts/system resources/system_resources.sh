@@ -80,7 +80,7 @@ yara_process_check() {
                 
                 if [ -n "$result" ]; then
                     echo "[$(date)] 🔴 ALERT 🔴 : Process $proc_name (PID: $pid) matched Yara rules:  " >> $REPORT
-                    echo -e "$result" | awk '{print "Rule: ", $1, "\nPath: ", $2}' >> $REPORT
+                    echo -e "$result" | awk '{print "Rule: ", $1, "   \nPath: ", $2}' >> $REPORT
                     echo "" >> $REPORT
                 fi
             fi
