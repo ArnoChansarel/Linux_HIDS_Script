@@ -80,7 +80,8 @@ yara_process_check() {
                 
                 if [ -n "$result" ]; then
                     echo "[$(date)] 🔴 ALERT 🔴 : Process $proc_name (PID: $pid) matched Yara rules:  " >> $REPORT
-                    echo "$result" >> $REPORT
+                    echo -e "$result" | awk '{print "Rule: ", $1, "\nPath: ", $2}' >> $REPORT
+                    echo "" >> $REPORT
                 fi
             fi
         fi
@@ -91,8 +92,8 @@ yara_process_check() {
 get_consuming_processes() {
 
     echo "## Processes Monitoring" >> "$REPORT"
-    echo "Total running processes: $(ps aux | wc -l)" >> $REPORT
-    echo "Host: $(hostname)" >> $REPORT
+    echo "Total running processes: $(ps aux | wc -l)  " >> $REPORT
+    echo "Host: $(hostname) | User : $(whoami)  " >> $REPORT
 
     echo "Find below the heaviest processes" >> $REPORT
     CPU_PROCESS=$(ps -eo user,pid,%cpu,%mem,comm --sort=-%cpu | awk '$1 != "root" && $1 != "nobody"' | head -7)
@@ -104,7 +105,6 @@ get_consuming_processes() {
     echo '```' >> "$REPORT"
 
     yara_process_check
-
 }
 
 
