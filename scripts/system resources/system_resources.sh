@@ -54,9 +54,9 @@ get_cpu_usage() {
         (( $(echo "$UPTIME5 > $NB_PROC" | bc -l) )) || \
         (( $(echo "$UPTIME15 > $NB_PROC" | bc -l) )); then
 
-        echo "⚠️ Warning: Load average exceeds number of CPU cores" >> "$REPORT"
-        echo "This may indicate a CPU bottleneck or overloaded system." >> "$REPORT"
-        echo "Check below the 10 heaviest processes or use 'top'/'htop' for more details." >> "$REPORT"
+        echo "⚠️ Warning: Load average exceeds number of CPU cores  " >> "$REPORT"
+        echo "This may indicate a CPU bottleneck or overloaded system.  " >> "$REPORT"
+        echo "Check below the 10 heaviest processes or use 'top'/'htop' for more details.  " >> "$REPORT"
         echo "" >> $REPORT
     fi
 }
@@ -94,7 +94,7 @@ get_memory_usage() {
 
 
     if (( $(echo "$swap_usage > $THRESHOLD" | bc -l))); then
-        echo "⚠️ Warning : Important use of swap memory ($swap_usage). " >> $REPORT
+        echo "⚠️ Warning : Important use of swap memory ($swap_usage).  " >> $REPORT
         echo "Here are the 10 most swap memory consuming processes :" >> $REPORT
         echo '```bash' >> "$REPORT"
             for file in /proc/*/smaps; do
@@ -107,8 +107,8 @@ get_memory_usage() {
             done
         echo '```' >> "$REPORT"
     elif (( $(echo "$swap_usage <= 0.00" | bc -l))); then
-        echo "⚠️ Warning. No use of swap memory detected." >> $REPORT
-        echo "A system without swap can crash when RAM is overused." >> $REPORT # Add advice ?
+        echo "⚠️ Warning. No use of swap memory detected.  " >> $REPORT
+        echo "A system without swap can crash when RAM is overused.  " >> $REPORT # Add advice ?
     fi
 }
 
@@ -126,13 +126,13 @@ get_disk_usage() {
         PERC=${USAGE%\%} # ??
 
         if (( PERC > THRESHOLD )); then
-            echo "⚠️ Warning: $disk_name is over $THRESHOLD% full ($USAGE)" >> "$REPORT"
+            echo "⚠️ Warning: $disk_name is over $THRESHOLD% full ($USAGE)  " >> "$REPORT"
             DETAIL=1
         fi
     done < <(df -hT | grep -E '^/dev/') # epxlain the piping redirection
 
     if [ $DETAIL -gt 0 ]; then
-        echo "Here's the detailed use of your computer memory :" >> $REPORT
+        echo "Here's the detailed use of your computer memory :  " >> $REPORT
         echo '```bash' >> "$REPORT"
         df -hT >> $REPORT
         echo '```' >> "$REPORT"
