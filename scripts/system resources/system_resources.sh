@@ -3,7 +3,7 @@
 REPORT="system_resources.md"
 WHITE='\033[0m'
 
-echo "_Generated on: $(date)_" > "$REPORT"
+echo "_Generated on: [$(date)]" > "$REPORT"
 
 get_system_uptime() {
     system_start_time=$(uptime -s)
@@ -54,16 +54,47 @@ get_cpu_usage() {
         (( $(echo "$UPTIME5 > $NB_PROC" | bc -l) )) || \
         (( $(echo "$UPTIME15 > $NB_PROC" | bc -l) )); then
 
-        echo "⚠️ Warning: Load average exceeds number of CPU cores  " >> "$REPORT"
+        echo "⚠️ Warning : Load average exceeds number of CPU cores. " >> "$REPORT"
         echo "This may indicate a CPU bottleneck or overloaded system.  " >> "$REPORT"
-        echo "Check below the 10 heaviest processes or use 'top'/'htop' for more details.  " >> "$REPORT"
+        echo "Find in the 'Monitoring Process' secetion the heaviest processes or use 'top'/'htop' for more details.  " >> "$REPORT"
         echo "" >> $REPORT
     fi
 }
 
+yara_process_check() {
+
+    YARA_RULES="yara_rules/RAT_PoisonIvy.yar"
+    TEMP_DIR="/tmp/yara_scan"
+
+    mkdir -p "$TEMP_DIR"
+    
+    for pid in $(ps -eo pid --no-headers); do
+        if [ -d "/proc/$pid" ]; then
+
+            proc_name=$(ps -p "$pid" -o comm= 2>/dev/null)
+            proc_exe=$(readlink "/proc/$pid/exe" 2>/dev/null)
+            
+            if [ -n "$proc_exe" ] && [ -f "$proc_exe" ]; then
+
+                result=$(yara -w "$YARA_RULES" "$proc_exe" 2>/dev/null)
+                
+                if [ -n "$result" ]; then
+                    echo "[$(date)] 🔴 ALERT 🔴 : Process $proc_name (PID: $pid) matched Yara rules:  " >> $REPORT
+                    echo "$result" >> $REPORT
+                fi
+            fi
+        fi
+    done
+
+}
+
 get_consuming_processes() {
 
-    echo "## Most Consuming Processes" >> "$REPORT"
+    echo "## Processes Monitoring" >> "$REPORT"
+    echo "Total running processes: $(ps aux | wc -l)" >> $REPORT
+    echo "Host: $(hostname)" >> $REPORT
+
+    echo "Find below the heaviest processes" >> $REPORT
     CPU_PROCESS=$(ps -eo user,pid,%cpu,%mem,comm --sort=-%cpu | awk '$1 != "root" && $1 != "nobody"' | head -7)
     MEM_PROCESS=$(ps -eo user,pid,%cpu,%mem,comm --sort=-%mem | awk '$1 != "root" && $1 != "nobody"' | head -7)
 
@@ -72,9 +103,7 @@ get_consuming_processes() {
     paste <(echo "$CPU_PROCESS") <(echo "$MEM_PROCESS") | expand -t 25 >> $REPORT
     echo '```' >> "$REPORT"
 
-    # add a warning fro processes
-    #- too much memory ?
-    #- weird process ?
+    yara_process_check
 
 }
 
@@ -84,7 +113,7 @@ get_memory_usage() {
     echo "## Memory Monitoring" >> "$REPORT"
     memory_usage=$(free -m | awk 'NR==2{printf "Memory Usage: %.2f%%\n", $3*100/$2 }')
     swap_usage=$(free -m | awk 'NR==3{printf "%.2f\n", $3*100/$2 }')
-    # paste <(echo "$memory_usage") <(echo "Swap Usage : $swap_usage%") | expand -t 5
+
     echo '```bash' >> "$REPORT"
     paste <(echo "$memory_usage") <(echo "Swap Usage : $swap_usage%") | expand -t 5 >> $REPORT
     echo '```' >> "$REPORT"
@@ -94,8 +123,8 @@ get_memory_usage() {
 
 
     if (( $(echo "$swap_usage > $THRESHOLD" | bc -l))); then
-        echo "⚠️ Warning : Important use of swap memory ($swap_usage).  " >> $REPORT
-        echo "Here are the 10 most swap memory consuming processes :" >> $REPORT
+        echo "⚠️ Warning : Important use of swap memory ($swap_usage%).  " >> $REPORT
+        echo "Please check below the 10 most swap memory consuming processes :" >> $REPORT # add advice, like retrieving infos on a process ?
         echo '```bash' >> "$REPORT"
             for file in /proc/*/smaps; do
                 awk '/SwapPss:/ {swap += $2} END {print swap, FILENAME}' "$file" 2>/dev/null
@@ -121,12 +150,12 @@ get_disk_usage() {
 
     while read DISK_PATH type FULL USED free USAGE mountpoint; do
         disk_name=$(basename "$DISK_PATH") # ??
-        echo "$disk_name: $USAGE used ($USED/$FULL)" >> "$REPORT"
+        echo "$disk_name: $USAGE used ($USED/$FULL)  " >> "$REPORT"
 
         PERC=${USAGE%\%} # ??
 
         if (( PERC > THRESHOLD )); then
-            echo "⚠️ Warning: $disk_name is over $THRESHOLD% full ($USAGE)  " >> "$REPORT"
+            echo "⚠️ Warning : $disk_name is over $THRESHOLD% full ($USAGE)  " >> "$REPORT"
             DETAIL=1
         fi
     done < <(df -hT | grep -E '^/dev/') # epxlain the piping redirection
@@ -135,9 +164,10 @@ get_disk_usage() {
         echo "Here's the detailed use of your computer memory :  " >> $REPORT
         echo '```bash' >> "$REPORT"
         df -hT >> $REPORT
-        echo '```' >> "$REPORT"
+        echo '```' >> "$REPORT" # add advice
+    else
+        echo "🟢 Free disk(s) space is fine" >> $REPORT
     fi
-
 }
 
 
@@ -146,6 +176,3 @@ get_cpu_usage
 get_consuming_processes
 get_memory_usage
 get_disk_usage
-
-
-
