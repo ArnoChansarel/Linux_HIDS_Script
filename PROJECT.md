@@ -43,8 +43,8 @@ The project will be evaluated based on:
 
 To facilitate collaboration and clarity, the repository is organized as follows:
 
-* `research/`: Contains detailed Markdown documents from the research phase (e.g., `linux_monitoring_guide.md`, `monitoring_system_resources.md`).
+* `research/`: Contains detailed Markdown documents from the research phase.
 
 * `scripts/`: Holds all the Bash scripts that constitute the HIDS toolkit.
 
-* `docs/`: Contains the user manual for the Bash toolkit (e.g., `toolkit_user_guide.md`).
+* `docs/`: Contains the user manual for the Bash toolkit.
