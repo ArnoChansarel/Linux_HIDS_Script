@@ -149,7 +149,7 @@ I configured the `monitor_network.sh` script to execute automatically at regular
 
 ## 6. Phase 4: Implementing Automated Email Notifications
 
-The final critical feature added was automated email notification. An HIDS's effectiveness is significantly amplified by its ability to immediately alert administrators to suspicious activity. **Please note: This email notification feature was a bonus portion of the project and will not be included in the final deliverable, as some lingering bugs still require further resolution.**
+The final critical feature added was automated email notification. An HIDS's effectiveness is significantly amplified by its ability to immediately alert administrators to suspicious activity. **Please note: This email notification feature was a bonus portion of the project and will not be included in the final deliverable. Despite extensive testing, further changes are needed to properly adjust its functionality and resolve lingering bugs, particularly related to false positives from network traffic analysis.**
 
 **Hash-Based Detection:**
 To avoid a deluge of email alerts every time the report was generated, I implemented a sophisticated alert system based on **hashing**. A hash functions as a unique digital fingerprint for the report's content. With each script execution, a new hash is generated for the current network state. If this new hash deviates from the previously recorded hash, it signifies a change in the network environment, and an email alert is dispatched. This mechanism ensures that notifications are only sent when genuine network changes occur, rather than with every routine execution.
@@ -175,4 +175,3 @@ Following these modifications and rigorous testing, I have established a highly 
 ## 7. Conclusion: A Robust Monitoring Solution
 
 Through meticulous setup, realistic simulated attack scenarios, and comprehensive, iterative refinement, I have successfully developed and validated a robust Network HIDS component. From its basic network state reporting capabilities to its automated, intelligent email notification system, this tool demonstrates a foundational capacity for host-based intrusion detection. The entire development process underscored the critical importance of deep understanding of system internals, thorough troubleshooting, and the inherent power of scripting to construct effective security solutions. This HIDS stands as a testament to the extensive testing performed, which ensures its ability to effectively monitor and alert on suspicious network activities within a simulated environment.
-
