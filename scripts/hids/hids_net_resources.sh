@@ -265,8 +265,6 @@ get_cpu_usage() {
 }
 
 yara_process_check() {
-    # Uncomment below if you want to enable YARA scanning
-    # Requires YARA installed and rules in yara/ directory
 
     YARA_RULES="../system_resources/yara/RAT_PoisonIvy.yar"
     TEMP_DIR="/tmp/yara_scan"
@@ -296,7 +294,6 @@ yara_process_check() {
         echo " 🟢 No pattern found 🟢" >> $SYSTEM_REPORT
         echo "" >> $SYSTEM_REPORT
     fi
-    # echo "YARA scanning is currently disabled (commented out)." >> "$SYSTEM_REPORT"
 }
 
 get_consuming_processes() {
@@ -374,6 +371,12 @@ get_disk_usage() {
         echo "🟢 Free disk(s) space is fine." >> "$SYSTEM_REPORT"
     fi
 }
+
+
+# SYSTEM RESOURCES MONITORING (code 3 merged)
+
+
+
 
 # -------------------- MAIN --------------------
 
