@@ -2,8 +2,10 @@
 
 ---
 
-⚠️ DISCLAIMER ⚠️ : The collaborative project is in /HIDS folder.
+⚠️ DISCLAIMER ⚠️ : 
+The collaborative project is in /scripts/hids/ folder.
 We delibaretely left the separated folders with '_name' for grading purposes.
+⚠️ 
 
 Hey! If you’re new to this stuff, no worries — I’ll explain what this script does in simple terms.
 
