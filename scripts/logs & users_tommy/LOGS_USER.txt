@@ -1,0 +1,20 @@
+Hello root, welcome
+Your machine name is kali
+Date and time: 2025-06-24 14:15:58
+
+Users currently connected:
+
+Last 5 login sessions:
+
+Failed login attempts:
+
+Suspicious login times (00:00 - 05:59):
+
+Jun 24 01:22:01 kali sshd[5312]: Failed password for invalid user root from 192.168.1.24 port 51522 ssh2
+Log file integrity check:
+SHA256: 
+Last modified: 
+Permissions: 
+
+Append-only attribute (security check):
+

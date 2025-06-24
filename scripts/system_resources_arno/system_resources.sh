@@ -129,9 +129,9 @@ get_memory_usage() {
     swap_usage=$(free -m | awk 'NR==3{printf "%.2f\n", $3*100/$2 }')
     cache_info=$(printf "Cache: %dMB (%.2f%%)" $cache_ram $cache_percentage)
 
-    if (( $(echo "$cache_percentage > 30" | bc -l) )); then
+    if (( $(echo "$cache_percentage > 45" | bc -l) )); then
         MESSAGE="🔴 Consider clearing cache 🔴  "
-    elif (( $(echo "$cache_percentage > 20" | bc -l) )); then
+    elif (( $(echo "$cache_percentage > 35" | bc -l) )); then
         MESSAGE="🟡 Cache usage is moderate 🟡  "
     else
         MESSAGE="🟢 Cache usage is normal 🟢  "

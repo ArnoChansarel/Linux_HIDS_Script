@@ -2,6 +2,9 @@
 
 ---
 
+⚠️ DISCLAIMER ⚠️ : The collaborative project is in /HIDS folder.
+We delibaretely left the separated folders with '_name' for grading purposes.
+
 Hey! If you’re new to this stuff, no worries — I’ll explain what this script does in simple terms.
 
 ### What’s the script all about?
@@ -18,12 +21,13 @@ Basically, it’s like a watchdog for your system.
 
 ### How do you use it?
 
-You run this script with one of three commands:
+You run this script with one of five commands:
 
 - `init` — This sets up a baseline by recording fingerprints (called hashes) of important files.
 - `check` — This compares your current files to that baseline and tells you if anything has changed.
 - `network` — This scans your network and writes a report about what’s going on.
-- `performance` — This scans your device and writes a report about what’s going on hardware wise like huge cpu load.
+- `resources` — This scans your device and writes a report about what’s going on hardware wise like huge cpu load.
+- #######
 
 ---
 
