@@ -266,7 +266,7 @@ get_cpu_usage() {
 
 yara_process_check() {
 
-    YARA_RULES="../system_resources/yara/RAT_PoisonIvy.yar"
+    YARA_RULES="./yara/RAT_PoisonIvy.yar"
     TEMP_DIR="/tmp/yara_scan"
     
     mkdir -p "$TEMP_DIR"
@@ -372,10 +372,136 @@ get_disk_usage() {
     fi
 }
 
-
 # SYSTEM RESOURCES MONITORING (code 3 merged)
 
+activity_logs() {
 
+  # LOGS_REPORT="./report/logs_users_report$(date '+%Y%m%d_%H%M%S').txt"
+  LOGS_REPORT="./report/logs_users_report.txt"
+
+  > "$LOGS_REPORT"
+  #----------------------------------------------------------------
+  # VARIABLES
+
+  # Date of the analysis
+  NOW=$(date "+%Y-%m-%d %H:%M:%S")
+
+  # Current username
+  USER_NAME=$(whoami)
+
+  # Machine hostname
+  USER_MACHINE=$(hostname)
+
+  # Destination email for alerts
+  EMAIL="arjadoto@gmail.com"
+
+  # Lock file to avoid repeated email alerts
+  LOCK="/tmp/security_alert.lock"
+
+  LOGFILE="/var/log/auth.log"
+
+  #----------------------------------------------------------------
+
+  # Block 1
+  echo "Hello $USER_NAME, welcome" > "$LOGS_REPORT"
+  echo "Your machine name is $USER_MACHINE" >> "$LOGS_REPORT"
+  echo "Date and time: $NOW" >> "$LOGS_REPORT"
+  echo "" >> "$LOGS_REPORT"
+
+  # Block 2 - Users currently connected
+  echo "Users currently connected:" >> "$LOGS_REPORT"
+  RESULT=$(who)
+  if [ -z "$RESULT" ]; then
+    echo "Nothing to show for now." >> "$LOGS_REPORT"
+  else
+    echo "$RESULT" >> "$LOGS_REPORT"
+  fi
+  echo "" >> "$LOGS_REPORT"
+
+  # Block 3 - Last 5 login sessions
+  echo "Last 5 login sessions:" >> "$LOGS_REPORT"
+  RESULT=$(last -n 5)
+  if [ -z "$RESULT" ]; then
+    echo "Nothing to show for now." >> "$LOGS_REPORT"
+  else
+    echo "$RESULT" >> "$LOGS_REPORT"
+  fi
+  echo "" >> "$LOGS_REPORT"
+
+  # Block 4 - Failed login attempts
+  echo "Failed login attempts:" >> "$LOGS_REPORT"
+  RESULT=$(grep -i "Failed password" /var/log/auth.log | tail -n 10)
+  if [ -z "$RESULT" ]; then
+    echo "Nothing to show for now." >> "$LOGS_REPORT"
+  else
+    echo "$RESULT" >> "$LOGS_REPORT"
+  fi
+  echo "" >> "$LOGS_REPORT"
+
+  # Block 5 - Suspicious login times
+  echo "Suspicious login times (00:00 - 05:59):" >> "$LOGS_REPORT"
+  RESULT=$(awk '$3 ~ /^[0][0-5]:[0-9][0-9]/' /var/log/auth.log | tail -n 5)
+  if [ -z "$RESULT" ]; then
+    echo "Nothing to show for now." >> "$LOGS_REPORT"
+  else
+    echo "$RESULT" >> "$LOGS_REPORT"
+  fi
+  echo "" >> "$LOGS_REPORT"
+ 
+  # Block 6 - Log file integrity
+  echo "Log file integrity check:" >> "$LOGS_REPORT"
+  echo "SHA256: $(sha256sum $LOGFILE | awk '{print $1}')" >> "$LOGS_REPORT"
+  echo "Last modified: $(stat -c %y $LOGFILE)" >> "$LOGS_REPORT"
+  echo "Permissions: $(stat -c %A $LOGFILE)" >> "$LOGS_REPORT"
+  echo "" >> "$LOGS_REPORT"
+
+  # Block 7 - Append-only attribute check (root only)
+  if [[ $EUID -eq 0 ]]; then
+    echo "Append-only attribute (security check):" >> "$LOGS_REPORT"
+    lsattr $LOGFILE >> "$LOGS_REPORT"
+  else
+    echo "Append-only attribute check unavailable (not root)" >> "$LOGS_REPORT"
+  fi
+  echo "" >> "$LOGS_REPORT"
+
+  # Block 8 - Terminal summary preview
+  echo "===================================="
+  echo "  🔒 Security Alert – Logs & Users  "
+  echo "  Date: $NOW | Host: $USER_MACHINE"
+  echo "  LOGS_Report file: $LOGS_REPORT"
+  echo "===================================="
+  tail -n 10 "$LOGS_REPORT"
+  echo "===================================="
+
+  # Block 9 - Email alert logic
+  if [[ ! -s "$LOGS_REPORT" ]]; then
+    echo "Empty or missing LOGS_report no alert sent"
+    exit 1
+  fi
+
+  if [[ -f "$LOCK" && $(find "$LOCK" -mmin -30) ]]; then
+    echo "Alert already sent recently skipping"
+    exit 0
+  fi
+
+  ALERT=$(tail -n 30 "$LOGS_REPORT" | grep -Ei "Failed password|authentication failure|0[0-5]:[0-9]{2}")
+
+  if [ -n "$ALERT" ]; then
+    NOW=$(date '+%Y-%m-%d %H:%M:%S')
+    SUBJECT="Security Alert – Suspicious Activity Detected at $NOW"
+
+    echo "Sending email to $EMAIL..."
+    mail -s "$SUBJECT" "$EMAIL" < "$LOGS_REPORT"
+
+    echo "$(date): ALERT sent to $EMAIL" >> /var/log/alert_mail.log
+    touch "$LOCK"
+  else
+    echo " No suspicious activity detected. No mail sent."
+  fi
+
+  chmod 600 "$LOGS_REPORT"
+
+}
 
 
 # -------------------- MAIN --------------------
@@ -388,6 +514,10 @@ case "$1" in
 
   check)
     check_integrity
+    ;;
+
+  logs)
+    activity_logs
     ;;
 
   network)
@@ -405,6 +535,6 @@ case "$1" in
     ;;
 
   *)
-    echo "Usage: $0 {init|check|network|resources}"
+    echo "Usage: $0 {init|check|network|resources|logs}"
     ;;
 esac

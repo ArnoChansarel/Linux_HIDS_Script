@@ -1,0 +1,29 @@
+Hello root, welcome
+Your machine name is kali
+Date and time: 2025-06-24 15:10:52
+
+Users currently connected:
+Nothing to show for now.
+
+Last 5 login sessions:
+achansar tty7         :0               Tue Jun 24 14:19 - still logged in
+achansar tty7         :0               Mon Jun 23 08:21 - 14:18 (1+05:57)
+achansar tty7         :0               Fri Jun 20 08:04 - still logged in
+achansar tty7         :0               Thu Jun 19 15:32 - 18:09  (02:36)
+achansar tty7         :0               Thu Jun 12 15:07 - 15:31 (7+00:24)
+
+wtmpdb begins Thu Jun 12 15:07:00 2025
+
+Failed login attempts:
+Nothing to show for now.
+
+Suspicious login times (00:00 - 05:59):
+Nothing to show for now.
+
+Log file integrity check:
+SHA256: 
+Last modified: 
+Permissions: 
+
+Append-only attribute (security check):
+
