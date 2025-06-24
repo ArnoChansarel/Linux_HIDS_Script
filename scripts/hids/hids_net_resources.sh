@@ -268,35 +268,35 @@ yara_process_check() {
     # Uncomment below if you want to enable YARA scanning
     # Requires YARA installed and rules in yara/ directory
 
-    # YARA_RULES="yara/RAT_PoisonIvy.yar"
-    # TEMP_DIR="/tmp/yara_scan"
-    #
-    # mkdir -p "$TEMP_DIR"
-    # YARA_FLAG=0
-    #
-    # echo "Performing YARA check on processes..." >> $SYSTEM_REPORT
-    #
-    # for pid in $(ps -eo pid --no-headers); do
-    #     if [ -d "/proc/$pid" ]; then
-    #         proc_name=$(ps -p "$pid" -o comm= 2>/dev/null)
-    #         proc_exe="/proc/$pid/exe"
-    #         if [ -n "$proc_exe" ] && [ -f "$proc_exe" ]; then
-    #             result=$(yara -w "$YARA_RULES" "$proc_exe" 2>/dev/null)
-    #             if [ -n "$result" ]; then
-    #                 echo "[$(date)] 🔴 ALERT 🔴 : Process $proc_name (PID: $pid) matched Yara rules:" >> "$SYSTEM_REPORT"
-    #                 echo -e "$result" | awk '{print "Rule: ", $1, "   \nPath: ", $2}' >> "$SYSTEM_REPORT"
-    #                 echo "" >> "$SYSTEM_REPORT"
-    #                 YARA_FLAG=1
-    #             fi
-    #         fi
-    #     fi
-    # done
-    #
-    # if (( YARA_FLAG == 0 )); then
-    #     echo " 🟢 No pattern found 🟢" >> $SYSTEM_REPORT
-    #     echo "" >> $SYSTEM_REPORT
-    # fi
-    echo "YARA scanning is currently disabled (commented out)." >> "$SYSTEM_REPORT"
+    YARA_RULES="../system_resources/yara/RAT_PoisonIvy.yar"
+    TEMP_DIR="/tmp/yara_scan"
+    
+    mkdir -p "$TEMP_DIR"
+    YARA_FLAG=0
+    
+    echo "Performing YARA check on processes..." >> $SYSTEM_REPORT
+    
+    for pid in $(ps -eo pid --no-headers); do
+        if [ -d "/proc/$pid" ]; then
+            proc_name=$(ps -p "$pid" -o comm= 2>/dev/null)
+            proc_exe="/proc/$pid/exe"
+            if [ -n "$proc_exe" ] && [ -f "$proc_exe" ]; then
+                result=$(yara -w "$YARA_RULES" "$proc_exe" 2>/dev/null)
+                if [ -n "$result" ]; then
+                    echo "[$(date)] 🔴 ALERT 🔴 : Process $proc_name (PID: $pid) matched Yara rules:" >> "$SYSTEM_REPORT"
+                    echo -e "$result" | awk '{print "Rule: ", $1, "   \nPath: ", $2}' >> "$SYSTEM_REPORT"
+                    echo "" >> "$SYSTEM_REPORT"
+                    YARA_FLAG=1
+                fi
+            fi
+        fi
+    done
+    
+    if (( YARA_FLAG == 0 )); then
+        echo " 🟢 No pattern found 🟢" >> $SYSTEM_REPORT
+        echo "" >> $SYSTEM_REPORT
+    fi
+    # echo "YARA scanning is currently disabled (commented out)." >> "$SYSTEM_REPORT"
 }
 
 get_consuming_processes() {
