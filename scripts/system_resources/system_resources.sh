@@ -1,8 +1,6 @@
 #!/bin/bash
 
 REPORT="system_resources.md"
-WHITE='\033[0m'
-
 echo "_Generated on: [$(date)]" > "$REPORT"
 
 get_system_uptime() {
@@ -33,22 +31,23 @@ get_cpu_usage() {
     fi
 
     NB_PROC=$(nproc)
-    rawUPTIME1=$(uptime | cut -d' ' -f12)
+
+    rawUPTIME1=$(uptime | cut -d' ' -f11)
     UPTIME1=${rawUPTIME1%,} # explain this
-    rawUPTIME5=$(uptime | cut -d' ' -f13)
+    rawUPTIME5=$(uptime | cut -d' ' -f12)
     UPTIME5=${rawUPTIME5%,}
-    UPTIME15=$(uptime | cut -d' ' -f14)
+    UPTIME15=$(uptime | cut -d' ' -f13)
 
     echo -e "CPU Usage: ${MESSAGE}" >> "$REPORT"
-    echo -e "Cores: ${NB_PROC}, Load Average : ${UPTIME1}, ${UPTIME5}, ${UPTIME15}" >> "$REPORT"
+    echo -e "Cores: ${NB_PROC}, Load Average : ${UPTIME1} (1min), ${UPTIME5} (5min), ${UPTIME15} (15min)" >> "$REPORT"
     echo '```' >> "$REPORT"
 
     THRESHOLD=90
     if (( $(echo "$CPU_USAGE > $THRESHOLD" | bc -l))); then
         echo "⚠️ Warning : Important CPU load ($CPU_USAGE)" >> "$REPORT"
+        echo "Find in the 'Monitoring Process' secetion the heaviest processes or use 'top'/'htop' for more details.  " >> "$REPORT"
+        echo "" >> "$REPORT"
     fi
-
-    UPTIME15=4
 
     if (( $(echo "$UPTIME1 > $NB_PROC" | bc -l) )) || \
         (( $(echo "$UPTIME5 > $NB_PROC" | bc -l) )) || \
@@ -63,37 +62,44 @@ get_cpu_usage() {
 
 yara_process_check() {
 
-    YARA_RULES="yara_rules/RAT_PoisonIvy.yar"
+    YARA_RULES="yara/RAT_PoisonIvy.yar"
     TEMP_DIR="/tmp/yara_scan"
 
     mkdir -p "$TEMP_DIR"
+    YARA_FLAG=0
     
+    echo "Performing YARA check on processes..." >> $REPORT
+
     for pid in $(ps -eo pid --no-headers); do
         if [ -d "/proc/$pid" ]; then
 
             proc_name=$(ps -p "$pid" -o comm= 2>/dev/null)
-            proc_exe=$(readlink "/proc/$pid/exe" 2>/dev/null)
+            proc_exe="/proc/$pid/exe"
             
             if [ -n "$proc_exe" ] && [ -f "$proc_exe" ]; then
 
                 result=$(yara -w "$YARA_RULES" "$proc_exe" 2>/dev/null)
-                
+
                 if [ -n "$result" ]; then
                     echo "[$(date)] 🔴 ALERT 🔴 : Process $proc_name (PID: $pid) matched Yara rules:  " >> "$REPORT"
                     echo -e "$result" | awk '{print "Rule: ", $1, "   \nPath: ", $2}' >> "$REPORT"
                     echo "" >> "$REPORT"
+                    YARA_FLAG=1
                 fi
             fi
         fi
     done
 
+    if (( $(echo "$YARA_FLAG == 0" | bc -l) )); then
+        echo " 🟢 No pattern found 🟢" >> $REPORT
+        echo "" >> $REPORT
+    fi
 }
 
 get_consuming_processes() {
 
     echo "## Processes Monitoring" >> "$REPORT"
     echo "Total running processes: $(ps aux | wc -l)  " >> "$REPORT"
-    echo "Host: $(hostname) | User : $(whoami)  " >> "$REPORT"
 
     echo "Find below the heaviest processes" >> "$REPORT"
     CPU_PROCESS=$(ps -eo user,pid,%cpu,%mem,comm --sort=-%cpu | awk '$1 != "root" && $1 != "nobody"' | head -7)
@@ -118,8 +124,8 @@ get_memory_usage() {
     paste <(echo "$memory_usage") <(echo "Swap Usage : $swap_usage%") | expand -t 5 >> "$REPORT"
     echo '```' >> "$REPORT"
 
-    swap_usage=90 # just to test the warning condition
-    THRESHOLD=85
+    # swap_usage=90 # just to test the warning condition
+    # THRESHOLD=85
 
 
     if (( $(echo "$swap_usage > $THRESHOLD" | bc -l))); then
