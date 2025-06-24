@@ -23,11 +23,11 @@ get_cpu_usage() {
                 awk '{print 100 - $1}')
 
     if (( $(echo "$CPU_USAGE > 90.0" | bc -l))); then
-        MESSAGE="🔴 ${CPU_USAGE} 🔴"
+        MESSAGE="🔴 ${CPU_USAGE}% 🔴"
     elif (( $(echo "$CPU_USAGE > 75.0" | bc -l))); then
-        MESSAGE="🟡 ${CPU_USAGE} 🟡"
+        MESSAGE="🟡 ${CPU_USAGE}% 🟡"
     else
-        MESSAGE="🟢 ${CPU_USAGE} 🟢"
+        MESSAGE="🟢 ${CPU_USAGE}% 🟢"
     fi
 
     NB_PROC=$(nproc)
@@ -68,7 +68,7 @@ yara_process_check() {
     mkdir -p "$TEMP_DIR"
     YARA_FLAG=0
     
-    echo "Performing YARA check on processes..." >> $REPORT
+    echo "Performing YARA check for suspicious processes...  " >> $REPORT
 
     for pid in $(ps -eo pid --no-headers); do
         if [ -d "/proc/$pid" ]; then
@@ -101,12 +101,12 @@ get_consuming_processes() {
     echo "## Processes Monitoring" >> "$REPORT"
     echo "Total running processes: $(ps aux | wc -l)  " >> "$REPORT"
 
-    echo "Find below the heaviest processes" >> "$REPORT"
+    echo "Find below the heaviest processes, sorted by CPU and RAM consuming :  " >> "$REPORT"
     CPU_PROCESS=$(ps -eo user,pid,%cpu,%mem,comm --sort=-%cpu | awk '$1 != "root" && $1 != "nobody"' | head -7)
     MEM_PROCESS=$(ps -eo user,pid,%cpu,%mem,comm --sort=-%mem | awk '$1 != "root" && $1 != "nobody"' | head -7)
 
     echo '```bash' >> "$REPORT"
-    echo -e "\nTOP CPU PROCESS\t\t\t\t\t\t    TOP MEMORY PROCESS" >> "$REPORT"
+    echo -e "\nTOP CPU PROCESS\t\t\t\t\t    TOP MEMORY PROCESS" >> "$REPORT"
     paste <(echo "$CPU_PROCESS") <(echo "$MEM_PROCESS") | expand -t 25 >> "$REPORT"
     echo '```' >> "$REPORT"
 
@@ -117,15 +117,34 @@ get_consuming_processes() {
 get_memory_usage() {
 
     echo "## Memory Monitoring" >> "$REPORT"
+
+    memory_line=$(free -m | sed -n '2p')
+    total_ram=$(echo "$memory_line" | awk '{print $2}')
+    used_ram=$(echo "$memory_line" | awk '{print $3}')
+    available_ram=$(echo "$memory_line" | awk '{print $7}')
+    cache_ram=$(echo "$memory_line" | awk '{print $6}')
+
+    cache_percentage=$(echo "scale=2; $cache_ram * 100 / $total_ram" | bc)
     memory_usage=$(free -m | awk 'NR==2{printf "Memory Usage: %.2f%%\n", $3*100/$2 }')
     swap_usage=$(free -m | awk 'NR==3{printf "%.2f\n", $3*100/$2 }')
+    cache_info=$(printf "Cache: %dMB (%.2f%%)" $cache_ram $cache_percentage)
+
+    if (( $(echo "$cache_percentage > 30" | bc -l) )); then
+        MESSAGE="🔴 Consider clearing cache 🔴  "
+    elif (( $(echo "$cache_percentage > 20" | bc -l) )); then
+        MESSAGE="🟡 Cache usage is moderate 🟡  "
+    else
+        MESSAGE="🟢 Cache usage is normal 🟢  "
+    fi
 
     echo '```bash' >> "$REPORT"
-    paste <(echo "$memory_usage") <(echo "Swap Usage : $swap_usage%") | expand -t 5 >> "$REPORT"
+    paste <(echo "$memory_usage") <(echo "Swap Usage: $swap_usage%") | expand -t 5 >> "$REPORT"
+    echo "$cache_info" >> "$REPORT"
+    echo "$MESSAGE" >> "$REPORT"
     echo '```' >> "$REPORT"
 
     # swap_usage=90 # just to test the warning condition
-    # THRESHOLD=85
+    THRESHOLD=85
 
 
     if (( $(echo "$swap_usage > $THRESHOLD" | bc -l))); then
