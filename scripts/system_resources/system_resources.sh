@@ -140,8 +140,8 @@ get_memory_usage() {
     echo '```bash' >> "$REPORT"
     paste <(echo "$memory_usage") <(echo "Swap Usage: $swap_usage%") | expand -t 5 >> "$REPORT"
     echo "$cache_info" >> "$REPORT"
-    echo "$MESSAGE" >> "$REPORT"
     echo '```' >> "$REPORT"
+    echo "$MESSAGE" >> "$REPORT"
 
     # swap_usage=90 # just to test the warning condition
     THRESHOLD=85
