@@ -46,7 +46,7 @@ When a HIDS finds a possible security problem, it can do three main things:
 * **Response:** Some HIDS tools can act automatically. For example, if it sees someone trying to break in, it can block that person by updating firewall rules. This helps fix problems faster without needing someone to do it manually.
 
 # How can I make my **HIDS** secure ? Encryption..?
-In this case I have chosen the SHA256 to do research on.
+In this case I have chosen the SHA256sum to do research on.
 
 Encryption Hashing:
 Imagine a magic machine where you put your favourite fruit in and gives you a secret code that looks like abc123...
