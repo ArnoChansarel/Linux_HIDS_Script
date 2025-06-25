@@ -45,6 +45,5 @@ To facilitate collaboration and clarity, the repository is organized as follows:
 
 * `research/`: Contains detailed Markdown documents from the research phase.
 
-* `scripts/`: Holds all the Bash scripts that constitute the HIDS toolkit.
-
-* `docs/`: Contains the user manual for the Bash toolkit.
+* `scripts/`: Holds all the Bash scripts that constitute the HIDS toolkit. This directory also includes a README.md file serving
+            as a user guide for the toolkit, and a testing_report.md detailing the validation status of functionalities.
