@@ -207,7 +207,7 @@ if command -v tcpdump &> /dev/null; then
     # Run tcpdump with timeout to avoid long waits, only SYN packets, no DNS resolution
     sudo timeout 10 tcpdump -l -nn -c 20 'tcp[tcpflags] & tcp-syn != 0' 2>&1 | \
         grep -E 'Flags \[S\]' | \
-        awk '{print \$3}' | cut -d. -f1-4 | sort | uniq -c | sort -nr >> "$report"
+        awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -nr >> "$report"
     echo '```' >> "$report"
 else
     echo "_tcpdump not installed or not accessible._" >> "$report"
