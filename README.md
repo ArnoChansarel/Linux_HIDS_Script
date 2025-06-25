@@ -78,6 +78,13 @@ Think of a hash like a file’s fingerprint — it’s a unique code generated f
 As the script goes through the list of files, it updates a simple progress bar so you know how much is done. It also shows how many files have been checked and how long it’s been running.
 
 ---
+### Design ?
+
+- File monitoring.
+- Network monitoring.
+- Resources Monitoring.
+- Activity Logs Monitoring.
+---
 
 ### A few quick tips
 
