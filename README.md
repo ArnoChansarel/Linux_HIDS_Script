@@ -23,13 +23,13 @@ Basically, it’s like a watchdog for your system.
 
 ### How do you use it?
 
-You run this script with one of five commands:
+You run this script in the linux terminal with one of five commands:
 
 - `init` — This sets up a baseline by recording fingerprints (called hashes) of important files.
 - `check` — This compares your current files to that baseline and tells you if anything has changed.
 - `network` — This scans your network and writes a report about what’s going on.
 - `resources` — This scans your device and writes a report about what’s going on hardware wise like huge cpu load.
-- #######
+- `logs` — This provides the logs of the users activity.
 
 ---
 
