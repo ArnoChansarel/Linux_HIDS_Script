@@ -4,8 +4,7 @@
 
 ⚠️ DISCLAIMER ⚠️ : 
 The collaborative project is in /scripts/hids/ folder.  
-We delibaretely left the separated folders with '_name' for grading purposes.  
-⚠️ 
+We delibaretely left the separated folders with '_name' for grading purposes.  ⚠️ 
 
 Hey! If you’re new to this stuff, no worries — I’ll explain what this script does in simple terms.
 
@@ -84,6 +83,43 @@ As the script goes through the list of files, it updates a simple progress bar s
 - Network monitoring.
 - Resources Monitoring.
 - Activity Logs Monitoring.
+
+#### Why ?
+
+ 1. File Monitoring (Integrity Checking)
+
+- Core to HIDS: File integrity is the primary function of any HIDS — detecting unauthorized modifications (e.g., web shell uploads, altered binaries, tampered configs).
+
+- Fast breach indicator: Malicious activity often leaves a footprint (e.g., replaced ssh, modified crontabs, etc.).
+
+- Baseline-dependent: This step usually compares against a known-good state (hashes.txt), which must exist before any further monitoring is meaningful.
+
+------
+ 2. Network Monitoring
+
+- Detect lateral movement or exfiltration: After a breach (e.g., detected in file monitoring), attackers often open backdoors, C2 channels, or scan the network.
+
+- Time-sensitive: Active connections can disappear fast. Monitoring them early increases the chance of catching unusual behavior live.
+
+- Complements integrity checks: If a suspicious file is found, unusual outbound connections are strong indicators of compromise.
+
+------
+ 3. Resources Monitoring (CPU/RAM)
+
+- Behavioral indicator: Malware often causes abnormal resource usage (e.g., crypto miners, malicious loops, memory-resident payloads).
+
+- Lower priority than file/network: On its own, high usage is not necessarily malicious — it’s more about correlating it with other signs.
+
+- Lightweight and quick: Helps to catch subtle signs of compromise if file/network checks miss anything.
+
+------
+4. Activity Logs Monitoring
+
+- Post-event correlation: Logs are typically used for forensic analysis or confirmation after initial detection.
+
+- Slower and heavier: Parsing logs takes more time and may require tools like journalctl, auditd, or custom parsers.
+
+- Used to track attacker actions: Once a suspicious change is detected, logs help understand what the attacker did, when, and how.
 ---
 
 ### A few quick tips
