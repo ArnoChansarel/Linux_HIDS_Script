@@ -136,5 +136,3 @@ As the script goes through the list of files, it updates a simple progress bar s
 This script is a handy tool to help spot weird changes or suspicious network activity on your system. If you run it regularly, you’ll get alerts about anything fishy, helping you keep your system safer.
 
 ---
-
-If you want me to help you with any part of this or explain something in more detail, just ask!
